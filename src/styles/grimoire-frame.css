@@ -687,3 +687,47 @@
   font-style: italic;
   opacity: 0.8;
 }
+
+/* Horas de la luna vacía dentro del día del calendario. */
+.calendar__voc-hours {
+  max-width: 100%;
+  overflow: hidden;
+  color: #7a2f24;
+  font-family: var(--font-ui);
+  font-size: 0.5rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar__day.is-selected .calendar__voc-hours {
+  color: #f6d9c8;
+}
+
+.sky-day__times {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+}
+
+.sky-day__times div {
+  display: grid;
+  grid-template-columns: 5.6em 1fr;
+  gap: var(--space-2);
+}
+
+.sky-day__times dt {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7a2f24;
+}
+
+.sky-day__times dd {
+  margin: 0;
+  font-size: 0.95rem;
+}

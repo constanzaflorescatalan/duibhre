@@ -1,7 +1,7 @@
 import { AlertTriangle, Flame, Moon } from 'lucide-react';
 import { PHASE_LABELS } from '../../utils/astro';
-import type { DaySky } from '../../utils/sky';
-import { dayKeyInZone, formatInZone, formatTimeInZone } from '../../utils/timezone';
+import { formatDuration, type DaySky } from '../../utils/sky';
+import { formatTimeInZone } from '../../utils/timezone';
 import { MoonIcon } from './MoonIcon';
 
 interface Props {
@@ -13,7 +13,16 @@ interface Props {
 export function SkyDay({ sky, timeZone }: Props) {
   if (!sky) return null;
   const time = (d: Date) => formatTimeInZone(d.toISOString(), timeZone);
-  const when = (d: Date) => formatInZone(d.toISOString(), timeZone);
+  const shortWhen = (d: Date) =>
+    new Intl.DateTimeFormat('es-CL', {
+      timeZone,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(d);
   const items = [];
 
   if (sky.moon) {
@@ -74,12 +83,22 @@ export function SkyDay({ sky, timeZone }: Props) {
         <AlertTriangle size={22} aria-hidden="true" color="#8b3a2e" />
         <div>
           <p className="sky-day__title">Luna vacía de curso</p>
-          <p className="sky-day__text">
-            {dayKeyInZone(v.start.toISOString(), timeZone) === dayKeyInZone(v.end.toISOString(), timeZone)
-              ? `De ${time(v.start)} a ${time(v.end)}`
-              : `Desde ${when(v.start)} hasta ${when(v.end)}`}
-            , cuando la Luna entra en {v.toSign}.
-          </p>
+          <dl className="sky-day__times">
+            <div>
+              <dt>Comienza</dt>
+              <dd>{shortWhen(v.start)}</dd>
+            </div>
+            <div>
+              <dt>Termina</dt>
+              <dd>
+                {shortWhen(v.end)} · la Luna entra en {v.toSign}
+              </dd>
+            </div>
+            <div>
+              <dt>Duración</dt>
+              <dd>{formatDuration(v.start, v.end)}</dd>
+            </div>
+          </dl>
           <p className="sky-day__note">
             Tradicionalmente se evita iniciar proyectos o rituales importantes en este periodo.
           </p>

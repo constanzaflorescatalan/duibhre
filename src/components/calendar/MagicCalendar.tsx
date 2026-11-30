@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Hemisphere } from '../../types/domain';
 import { PHASE_LABELS } from '../../utils/astro';
 import { dayKey } from '../../utils/dates';
-import { calendarGridRange, type DaySky } from '../../utils/sky';
+import { calendarGridRange, vocHoursForDay, type DaySky } from '../../utils/sky';
 import { MoonIcon } from './MoonIcon';
 
 const WEEKDAYS = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
@@ -31,15 +31,17 @@ interface Props {
   /** Capas del cielo por día civil (fases, esbats, sabbats, luna vacía). */
   sky?: Map<string, DaySky>;
   hemisphere?: Hemisphere;
+  /** Zona horaria para las horas de la luna vacía. */
+  timeZone?: string;
 }
 
-function skyLabel(day: DaySky | undefined): string {
+function skyLabel(day: DaySky | undefined, key: string, timeZone: string): string {
   if (!day) return '';
   const parts: string[] = [];
   if (day.quarter) parts.push(PHASE_LABELS[day.quarter.key]);
   for (const s of day.sabbats) parts.push(`sabbat ${s.name}`);
   for (const e of day.esbats) parts.push(`esbat, ${e.name}`);
-  if (day.voc.length) parts.push('luna vacía de curso');
+  for (const v of day.voc) parts.push(`luna vacía de curso ${vocHoursForDay(v, key, timeZone).spoken}`);
   return parts.length ? `, ${parts.join(', ')}` : '';
 }
 
@@ -53,6 +55,7 @@ export function MagicCalendar({
   onSelect,
   sky,
   hemisphere = 'south',
+  timeZone = 'America/Santiago',
 }: Props) {
   const days = eachDayOfInterval(calendarGridRange(month));
   const label = format(month, 'MMMM yyyy', { locale: es });
@@ -116,7 +119,7 @@ export function MagicCalendar({
                   className={classes}
                   aria-selected={isSameDay(day, selected)}
                   aria-current={isSameDay(day, today) ? 'date' : undefined}
-                  aria-label={`${format(day, "EEEE d 'de' MMMM", { locale: es })}${marks.length ? `, ${marks.length} ${marks.length === 1 ? 'elemento' : 'elementos'}` : ''}${skyLabel(daySky)}`}
+                  aria-label={`${format(day, "EEEE d 'de' MMMM", { locale: es })}${marks.length ? `, ${marks.length} ${marks.length === 1 ? 'elemento' : 'elementos'}` : ''}${skyLabel(daySky, dayKey(day), timeZone)}`}
                   onClick={() => onSelect(day)}
                 >
                   <span className="calendar__num">{format(day, 'd')}</span>
@@ -133,7 +136,14 @@ export function MagicCalendar({
                       {sabbat ? sabbat.name : 'Esbat'}
                     </span>
                   )}
-                  {daySky?.voc.length ? <span className="calendar__voc" aria-hidden="true" /> : null}
+                  {daySky?.voc.length ? (
+                    <>
+                      <span className="calendar__voc-hours" aria-hidden="true">
+                        {daySky.voc.map((v) => vocHoursForDay(v, dayKey(day), timeZone).short).join(' · ')}
+                      </span>
+                      <span className="calendar__voc" aria-hidden="true" />
+                    </>
+                  ) : null}
                   {marks.length > 0 && (
                     <span className="calendar__dots" aria-hidden="true">
                       {marks.slice(0, 3).map((m, i) => (

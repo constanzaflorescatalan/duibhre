@@ -13,7 +13,7 @@ import {
   type VoidOfCourse,
 } from './astro';
 import { dayKey } from './dates';
-import { dayKeyInZone, wallTimeToUtc } from './timezone';
+import { dayKeyInZone, formatTimeInZone, wallTimeToUtc } from './timezone';
 
 /** Capas del cielo que se pueden encender en la agenda. */
 export interface SkyLayers {
@@ -109,4 +109,29 @@ export function calendarGridRange(month: Date) {
     start: startOfWeek(startOfMonth(month), { weekStartsOn: 1 }),
     end: endOfWeek(endOfMonth(month), { weekStartsOn: 1 }),
   };
+}
+
+/** Horas (en la zona de la persona) de un periodo de luna vacía dentro de un día civil. */
+export function vocHoursForDay(
+  v: VoidOfCourse,
+  key: string,
+  timeZone: string,
+): { short: string; spoken: string } {
+  const startKey = dayKeyInZone(v.start.toISOString(), timeZone);
+  const endKey = dayKeyInZone(v.end.toISOString(), timeZone);
+  const from = formatTimeInZone(v.start.toISOString(), timeZone);
+  const to = formatTimeInZone(v.end.toISOString(), timeZone);
+  if (startKey === key && endKey === key) return { short: `${from}–${to}`, spoken: `de ${from} a ${to}` };
+  if (startKey === key) return { short: `desde ${from}`, spoken: `desde las ${from}` };
+  if (endKey === key) return { short: `hasta ${to}`, spoken: `hasta las ${to}` };
+  return { short: 'todo el día', spoken: 'todo el día' };
+}
+
+/** Duración legible de un periodo («5 h 40 min»). */
+export function formatDuration(start: Date, end: Date): string {
+  const minutes = Math.round((end.getTime() - start.getTime()) / 60000);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }

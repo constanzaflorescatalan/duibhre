@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { esbats, moonQuarters, moonStateAt, sabbatsOfYear, voidOfCourse } from '../utils/astro';
+import { formatDuration, vocHoursForDay } from '../utils/sky';
 
 const monthOf = (d: Date) => ({ month: d.getUTCMonth(), key: d.toISOString().slice(0, 7) });
 
@@ -68,5 +69,31 @@ describe('Cielo de la agenda', () => {
         (v) => `${v.start.toISOString().slice(5, 16)} → ${v.end.toISOString().slice(5, 16)} ${v.toSign}`,
       ),
     );
+  });
+});
+
+describe('horas de la luna vacía', () => {
+  const tz = 'America/Santiago';
+  // 7 nov 2026 10:19 → 19:39 en Santiago (UTC−3).
+  const v = {
+    start: new Date('2026-11-07T13:19:00Z'),
+    end: new Date('2026-11-07T22:39:00Z'),
+    fromSign: 'Libra',
+    toSign: 'Escorpio',
+  };
+  it('muestra el tramo exacto de cada día', () => {
+    expect(vocHoursForDay(v, '2026-11-07', tz).short).toBe('10:19–19:39');
+    const overnight = {
+      ...v,
+      start: new Date('2026-11-02T00:09:00Z'),
+      end: new Date('2026-11-03T11:27:00Z'),
+    };
+    expect(vocHoursForDay(overnight, '2026-11-01', tz).short).toBe('desde 21:09');
+    expect(vocHoursForDay(overnight, '2026-11-02', tz).short).toBe('todo el día');
+    expect(vocHoursForDay(overnight, '2026-11-03', tz).short).toBe('hasta 08:27');
+  });
+  it('calcula la duración', () => {
+    expect(formatDuration(v.start, v.end)).toBe('9 h 20 min');
+    expect(formatDuration(v.start, new Date('2026-11-07T13:59:00Z'))).toBe('40 min');
   });
 });

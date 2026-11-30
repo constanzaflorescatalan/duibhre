@@ -175,6 +175,7 @@ export function AgendaPage() {
             onSelect={setSelected}
             sky={sky}
             hemisphere={HEMISPHERE}
+            timeZone={tz}
           />
 
           <fieldset className="sky-layers">
