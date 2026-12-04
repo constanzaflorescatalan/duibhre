@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:artefacto": "tsc -b && VITE_HASH_ROUTER=1 vite build --base ./ --outDir dist-artefacto"
   },
   "dependencies": {
     "@fontsource/cinzel-decorative": "^5.3.0",

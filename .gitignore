@@ -29,3 +29,4 @@ dist-ssr
 .env.*.local
 coverage
 .tmp-ref/
+dist-artefacto

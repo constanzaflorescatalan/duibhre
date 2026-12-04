@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, type RouteObject } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
 import { AgendaPage } from '../pages/AgendaPage';
 import { ChapterPage } from '../pages/ChapterPage';
@@ -49,4 +49,9 @@ export const routes: RouteObject[] = [
   },
 ];
 
-export const router = createBrowserRouter(routes);
+/**
+ * Rutas normales en la web; con VITE_HASH_ROUTER=1 (versión empaquetada como
+ * artefacto de Claude, que no admite rutas propias) se navega con el hash.
+ */
+export const router =
+  import.meta.env.VITE_HASH_ROUTER === '1' ? createHashRouter(routes) : createBrowserRouter(routes);
